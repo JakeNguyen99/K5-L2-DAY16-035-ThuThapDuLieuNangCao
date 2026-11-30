@@ -1,0 +1,38 @@
+{
+  "note": "CHOT TRUOC KHI DO TREN POOL. Khong sua sau khi da chay `select`.",
+  "model": "ViT-B-32-quickgelu",
+  "pretrained": "openai",
+  "k": 20,
+  "baseline": "loc theo ten lop (nhan goc co xe uu tien), chon K ngau nhien",
+  "baseline_seed": 16,
+  "proposed_seed": null,
+  "dev_size": 35,
+  "dev_positives": 4,
+  "dev_target": "S (cham tay)",
+  "dev_average_precision": {
+    "P1": 0.4861111111111111,
+    "P2": 0.6071428571428572,
+    "P3": 0.7333333333333333,
+    "P4": 0.6178571428571429
+  },
+  "chosen": "P3",
+  "positive_prompt": "a photo of an ambulance",
+  "negative_prompts": [
+    "a photo of a truck",
+    "a photo of a van",
+    "a photo of a bus",
+    "a photo of a car",
+    "a photo of a street"
+  ],
+  "location_prompts": {
+    "positive": "a photo of an emergency vehicle on a city road",
+    "negative": [
+      "a photo of an emergency vehicle parked in a station",
+      "a photo of an emergency vehicle in a parking lot",
+      "a photo of emergency vehicles on display at an exhibition",
+      "a photo of an emergency vehicle on a plain white background"
+    ],
+    "note": "CO DINH, chi phan tich vi tri, KHONG dung de chon tham so"
+  },
+  "dry_run": false
+}
