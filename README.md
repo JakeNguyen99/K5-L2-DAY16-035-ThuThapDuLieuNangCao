@@ -86,10 +86,13 @@ Kết quả ví dụ: precision@2 của đối chứng là **1/2 (50%)** và c�
 
 **Giả thuyết.** Nhãn lớp đảm bảo có xe ưu tiên nhưng không đảm bảo có ít nhất 2 phương tiện khác trong khung hình (ước lượng từ nhãn gốc: 39/91 ảnh thỏa S, nên lọc theo tên lớp sẽ trả về khoảng 57% ảnh không thỏa S). CLIP zero-shot theo câu mô tả ("... among other cars") có thể cho precision@20 cao hơn. Đây là giả thuyết cần kiểm; nếu CLIP không thắng vẫn báo cáo đúng kết quả. Chỉ số: precision@K = số ảnh đúng trong K ảnh đầu ÷ K, K = 20, kiểm tay mù từng ảnh.
 
-**Tài liệu kỹ thuật.** *(Nhóm điền: đã đọc phần nào, tóm tắt 2–3 câu.)*
-- Radford và cộng sự, *Learning Transferable Visual Models From Natural Language Supervision* (CLIP), arXiv:2103.00020, 2021.
-- Kuznetsova và cộng sự, *The Open Images Dataset V4*, arXiv:1811.00982 (cách gán nhãn, giấy phép và quy tắc nhãn có/không có).
-- Gupta và cộng sự, *LVIS: A Dataset for Large Vocabulary Instance Segmentation*, arXiv:1908.03195 (gán nhãn liên hợp: một lớp vắng trong danh sách nhãn không chứng minh lớp đó vắng mặt trong ảnh).
+**Tài liệu kỹ thuật.** Nhóm đọc ba bài dưới đây, lấy đúng phần dùng cho bài lab.
+
+Radford và cộng sự, *Learning Transferable Visual Models From Natural Language Supervision* (CLIP), arXiv:2103.00020, 2021. Phần zero-shot nói CLIP học chung ảnh và câu, nên có thể tìm ảnh bằng một câu mô tả mà không cần huấn luyện lại. Nhóm làm cách B theo hướng đó: thử bốn câu P1–P4 trên 35 ảnh dev, giữ câu P3 vì điểm cao nhất, rồi mới chạy trên pool.
+
+Kuznetsova và cộng sự, *The Open Images Dataset V4*, arXiv:1811.00982. Bài này nói rõ ảnh Flickr đi kèm giấy phép CC BY 2.0, còn nhãn hộp do Google gán. Nhãn `Ambulance` chỉ cho biết trong ảnh có xe cứu thương. Nó không nói xe đang ở trên đường hay cạnh xe còn có xe nào khác, nên lọc theo tên lớp chỉ dùng làm cách đối chứng.
+
+Gupta và cộng sự, *LVIS: A Dataset for Large Vocabulary Instance Segmentation*, arXiv:1908.03195. LVIS không gán hết mọi lớp trên từng ảnh. Một ảnh không ghi xe ưu tiên trong file nhãn vẫn có thể có xe đó. Vì vậy nhóm không lấy nhãn LVIS làm đáp án, mà vẫn xem ảnh và chấm tay.
 
 **Lý do chọn phương pháp.** CLIP chạy được trên CPU, không cần huấn luyện lại (đúng yêu cầu lab). Đối chứng là lọc theo tên lớp (nhãn gốc có xe ưu tiên) rồi chọn K ngẫu nhiên với `seed=16`, vì đây là cách tìm đơn giản nhất khi có nhãn. Phép so sánh dùng chung kho và chung K.
 
@@ -227,4 +230,11 @@ Bằng chứng: `evidence/selected.csv`, `evidence/results.json`, `evidence/loca
 
 ### Demo và đóng góp
 
-**CHƯA ĐIỀN.** Ghi mỗi thành viên làm gì, bước đã demo (`score` hoặc `select`) và lời giải thích một ca sai. Thử thách bổ sung (+15) gợi ý: so sánh các câu mô tả P1–P4 trong `run_experiment.py` hoặc chạy thêm với nhiều `seed` cho đối chứng ngẫu nhiên.
+| Người | Việc đã làm |
+|---|---|
+| Quân | Chốt S, K=20 và nguồn ảnh. Chốt quy tắc chấm và loại 2 ảnh chưa rõ quyền. Cùng Khánh chọn P3 trên dev. Viết mục vấn đề và các giới hạn. |
+| Khánh | Cài môi trường, chạy CLIP, `tune` và `select` trên pool 206 ảnh. Viết mục cài đặt. Làm thêm cách C (C1 và C2 đều 7/20). |
+| An | Viết hướng dẫn chấm. Chấm mù, gộp kết quả, `apply` và `score`. Viết mục kết quả và phân tích lỗi. |
+| Loan | Kiểm giấy phép, pHash (0 cặp trùng), viết mục dữ liệu. Clone sạch và chạy lại `score` ra đúng 15% và 25%. |
+
+So sánh P1–P4 trên dev đã làm: P3 có AP 0,733, cao hơn P4, P2 và P1. Chưa thử nhiều `seed`.
