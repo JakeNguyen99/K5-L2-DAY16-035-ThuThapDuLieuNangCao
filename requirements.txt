@@ -1,8 +1,10 @@
-﻿# Python 3.12.1. Phien ban da dung de dung kho; open_clip_torch can ghi lai sau khi cai (pip freeze).
+# Python 3.12 (dung kho: 3.12.1; chay tune/select: 3.12.8, Windows). CLIP chay tren CPU.
 numpy==2.5.2
 pandas==2.2.3
 pillow==12.3.0
-torch==2.15.0
+scikit-learn==1.5.2      # chi cho loc-analysis (AUC)
 certifi==2024.2.2
-scikit-learn==1.5.2
-open_clip_torch==4.2.2
+torch==2.14.1            # may chay dung ban 2.14.1+cu130; ban CPU cung chay duoc
+torchvision==0.29.1
+open_clip_torch==4.2.2   # MODEL = ViT-B-32-quickgelu, trong so openai (~600 MB)
+timm==1.0.31

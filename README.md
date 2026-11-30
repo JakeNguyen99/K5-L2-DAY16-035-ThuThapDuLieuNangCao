@@ -126,25 +126,42 @@ Pool: **206 ảnh, 197 nhóm** (`group_id` = tác giả Open Images hoặc mã �
 
 ### Cài đặt và chạy lại
 
-Python 3.12.1. Thư viện: xem `requirements.txt` (numpy 2.5.2, pandas 2.2.3, pillow 12.3.0, torch 2.15.0; `open_clip_torch` cần cài, *nhóm ghi phiên bản sau khi cài bằng `pip freeze`*). Chạy trên CPU.
+**Môi trường đã chạy ra kết quả.** Dựng kho (`build_pool.py`): Python 3.12.1. Chạy `tune`, `select` (máy Khánh): Python 3.12.8, Windows, PowerShell, venv. Phiên bản thư viện ghi trong `requirements.txt`: numpy 2.5.2, pandas 2.2.3, pillow 12.3.0, scikit-learn 1.5.2 (chỉ dùng cho `loc-analysis`), certifi 2024.2.2, torch 2.14.1 (máy chạy dùng bản `2.14.1+cu130`), torchvision 0.29.1, open_clip_torch 4.2.2, timm 1.0.31. Mô hình: CLIP ViT-B/32 **QuickGELU**, trọng số `openai` (`MODEL = "ViT-B-32-quickgelu"`, tải lần đầu khoảng 600 MB). Trọng số openai được huấn luyện với QuickGELU, nên dùng cấu hình `ViT-B-32` thường sẽ bị open_clip cảnh báo lệch (commit `6b5de8b`). CLIP chạy trên **CPU** (mã không chuyển mô hình sang GPU), không cần GPU.
 
-```bash
-python3 -m venv .venv && source .venv/bin/activate
+**Thứ tự đã chạy, đối chiếu được trong lịch sử git:**
+
+| Commit | Việc |
+|---|---|
+| `6b5de8b` | Đổi mô hình sang `ViT-B-32-quickgelu`, trước khi tune |
+| `b79a6bb` | `tune` trên 35 ảnh dev đã chấm tay theo S → **khóa** `evidence/config_frozen.json` (chọn P3, AP dev 0,733) |
+| `624cac9` | Kiểm quyền: loại 2 ảnh khỏi pool, pool còn 206 ảnh. Dev và cấu hình khóa không đổi |
+| `0709d2a` | `select` trên pool 206 ảnh → `evidence/selected.csv`, `review/review.html` |
+| `e92cd49` | Gộp 2 người chấm mù, `apply`, `score` → `evidence/results.json` |
+
+`select` đã được chạy một lần trên pool 208 ảnh, trước khi bước kiểm quyền loại 2 ảnh. Bản đó bị bỏ: không commit, không gửi người chấm. Sau đó `select` chạy lại trên pool 206 ảnh với **cùng cấu hình khóa** (P3, K=20, `seed=16`); không tham số nào được sửa sau khi thấy kết quả.
+
+**Chạy lại từ repo sạch** (lệnh Windows PowerShell; macOS/Linux dùng `python3` và `source .venv/bin/activate`):
+
+```powershell
+git clone <link repo>; cd <thư mục repo>
+python -m venv .venv; .\.venv\Scripts\Activate.ps1
+$env:PYTHONUTF8 = "1"
 pip install -r requirements.txt
-python3 build_pool.py                                      # dựng pool + data_manifest.csv (xóa data/pool, data/dev rồi tải lại)
-python3 run_experiment.py dev-review                       # tạo dev_review_pack.zip: gửi cho 2 người chấm dev theo S
-python3 run_experiment.py merge a.csv b.csv --out data/dev_labels_S.csv [--resolved r.csv]   # gộp 2 người chấm, in tỷ lệ đồng ý và kappa
-python3 run_experiment.py tune                             # chốt câu mô tả CLIP trên dev -> evidence/config_frozen.json (KHÓA)
-python3 run_experiment.py select                           # chọn K=20 ảnh cho baseline và proposed -> evidence/selected.csv, review_pack.zip
-# 2 người chấm mù từng ảnh trong review/review.html, mỗi người tải verifications.csv riêng
-python3 run_experiment.py merge a.csv b.csv --out review/verifications.csv [--resolved r.csv]
-python3 run_experiment.py apply review/verifications.csv   # gộp kết quả chấm vào selected.csv
-python3 run_experiment.py score                            # precision@K, số nhóm cảnh, ví dụ sai -> evidence/results.json
+python build_pool.py              # tải metadata + ảnh, tạo data/pool, data/dev, data/hidden_labels.csv
+git restore data_manifest.csv     # BẮT BUỘC: build_pool.py ghi đè manifest về bản gốc 208 ảnh; lệnh này lấy lại bản đã kiểm quyền (206 ảnh)
+python run_experiment.py score    # phải in: baseline 3/20 = 15.0%, proposed 5/20 = 25.0%
+git status                        # evidence/results.json không đổi = tái lập đúng
 ```
 
-Bước chạy lại khi demo: `python3 run_experiment.py score` (đọc `evidence/selected.csv` đã chấm) hoặc `select` để chọn lại. Thêm `--dry-run` để thử luồng chạy bằng điểm giả lập, ghi vào `dry_run/` (không phải kết quả). Mô hình CLIP tải về lần đầu (~600 MB).
+- `score` chỉ cần `evidence/selected.csv` (đã chấm) và `data/hidden_labels.csv`, không cần CLIP. Repo **không** chứa `data/` (ảnh và nhãn gốc), nên phải chạy `build_pool.py` trước; nếu không, `score` báo thiếu `data/hidden_labels.csv`.
+- Link Flickr chết dần theo thời gian, nên `build_pool.py` có thể tải thiếu ảnh. `score` không cần ảnh; `select` và `tune` thì cần.
+- Chạy lại chọn ảnh: `python run_experiment.py select` ghi lại `evidence/selected.csv` với cột `verified` để trống. Sau đó `python run_experiment.py apply review/verifications.csv` rồi `score` để gắn lại kết quả chấm. `git diff evidence/` không đổi nghĩa là chọn lại ra đúng 40 ảnh như bản đã nộp.
+- Chạy lại `tune` cần nhãn dev đã chốt `data/dev_labels_S.csv` (bản sao ở `evidence/dev_labels_S.csv`).
+- Toàn bộ luồng, theo thứ tự: `build_pool.py` → `dev-review` (gói chấm dev) → `merge a.csv b.csv --out data/dev_labels_S.csv [--resolved r.csv]` → `tune` (khóa) → `select` → 2 người chấm mù `review/review.html` → `merge ... --out review/verifications.csv` → `apply review/verifications.csv` → `score`. Thêm `--dry-run` để thử luồng bằng điểm giả lập (ghi vào `dry_run/`, không phải kết quả).
 
 `data/hidden_labels.csv` là nhãn gốc (có xe ưu tiên): baseline được đọc (đó là cách tìm của nó), CLIP **không** đọc, người chấm không mở tệp này.
+
+**Đã kiểm tái lập:** clone repo sạch ở commit `e92cd49`, đặt `data/hidden_labels.csv`, chạy `score` → `evidence/results.json` trùng từng byte với bản đã commit. Xóa cột `verified` rồi chạy `apply review/verifications.csv` → `evidence/selected.csv` trùng từng byte với bản đã commit.
 
 ### Đối chứng và kết quả
 
