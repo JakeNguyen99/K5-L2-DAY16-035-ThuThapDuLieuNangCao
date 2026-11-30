@@ -1,8 +1,8 @@
 {
   "schema": "day16-codex-v1",
-  "group_id": "",
+  "group_id": "035",
   "track": "B",
-  "status": "draft",
+  "status": "completed",
   "protocol": {
     "pool": "xe-uu-tien-v1: 206 ảnh (Open Images V7 test + LVIS v1 val), dev riêng 35 ảnh (Open Images V7 validation)",
     "evaluation_unit": "image",
