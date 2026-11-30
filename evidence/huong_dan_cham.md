@@ -13,20 +13,20 @@ Không chấm theo cảm giác "ảnh này đẹp" hay "ảnh này giống xe c�
 
 ## 2. Hai điều kiện phải cùng đúng
 
-Ảnh **ĐÚNG** khi cả hai điều kiện đều thỏa:
+Tình huống là **"xe ưu tiên giữa dòng xe"**. Ảnh **ĐÚNG** khi cả hai điều kiện đều thỏa:
 
 **Điều kiện 1: có xe ưu tiên trên đường**
 - Thấy rõ ít nhất **một** xe cứu thương, xe cứu hỏa hoặc xe cảnh sát.
 - Nhận ra bằng mắt thường: màu sơn, chữ, biểu tượng, đèn ưu tiên.
-- Xe đang ở trên đường hoặc trên làn đường. Đậu hay chạy đều được.
+- Xe phải ở **trên đường**: mặt đường, làn đường, lề đường hoặc ngã tư. **Không** tính xe ở bãi đỗ, trạm, sân, nhà xe hoặc triển lãm.
+- Xe đậu bên lề hoặc đang chạy đều được.
 
-**Điều kiện 2: có ít nhất 2 xe dân dụng khác trong cùng khung hình**
-- "Xe dân dụng" là mọi phương tiện giao thông đường bộ **không thuộc nhóm xe ưu tiên**, gồm:
-  - **Xe cơ giới**: ô tô con, xe tải, xe buýt, xe van, xe khách, xe máy, mô tô (theo phân loại của Luật Trật tự, an toàn giao thông đường bộ số 36/2024/QH15).
-  - **Xe thô sơ**: xe đạp (kể cả xe đạp điện), theo nhóm xe thô sơ trong cùng luật. Quân chốt: xe đạp được tính là xe dân dụng.
-- Xe ưu tiên chỉ gồm xe cứu thương, xe cứu hỏa và xe cảnh sát đang làm nhiệm vụ, như đã nêu ở Điều kiện 1.
-- Mỗi xe phải thấy được **từ một nửa thân trở lên**.
-- Xe ưu tiên thứ hai không được tính vào 2 xe này.
+**Điều kiện 2: có ít nhất 2 phương tiện khác trong cùng khung hình**
+- "Phương tiện khác" gồm:
+  - **Xe dân dụng**: ô tô con, xe tải, xe buýt, xe van, xe khách, xe máy, mô tô, và xe đạp (kể cả xe đạp điện).
+  - **Xe ưu tiên khác**: một xe cứu thương, cứu hỏa hoặc cảnh sát khác cũng được tính.
+- Mỗi phương tiện phải thấy được **từ một nửa thân trở lên**.
+- Xe ưu tiên ở Điều kiện 1 không được tính lại vào 2 phương tiện này.
 
 ## 3. Các trường hợp thường gặp
 
@@ -36,12 +36,15 @@ Không chấm theo cảm giác "ảnh này đẹp" hay "ảnh này giống xe c�
 | Xe cứu thương chạy giữa đường, chỉ có 1 ô tô con | SAI | Thiếu xe dân dụng thứ hai |
 | Xe cứu thương chạy giữa đường, không có xe nào khác | SAI | Thiếu cả hai xe dân dụng |
 | Xe cứu thương đậu bên lề, có 2 ô tô đang chạy | ĐÚNG | Điều kiện 1 không yêu cầu xe phải chạy. Xe đậu bên lề vẫn "trên đường" nếu nằm trong khung đường |
-| Xe cứu thương trong bãi đỗ, không phải đường | SAI | Không ở trên đường hoặc làn đường |
+| Xe cứu thương trong bãi đỗ, có 2 ô tô đỗ cùng khung | SAI | Xe ưu tiên không ở trên đường (bãi đỗ) |
+| Xe cứu thương ở trạm, sân, nhà xe hoặc triển lãm | SAI | Xe ưu tiên không ở trên đường |
 | Xe cứu thương trên nền trắng, ảnh quảng cáo, ảnh chụp trong xưởng | SAI | Không phải cảnh giao thông thật |
 | Ảnh chụp bên trong xe cứu thương hoặc mô hình đồ chơi | SAI | Bị loại theo quy tắc |
-| Hai xe cứu hỏa, không có xe dân dụng nào | SAI | Xe ưu tiên không được tính làm xe dân dụng |
-| Xe cứu hỏa + 1 xe cảnh sát + 1 ô tô con | SAI | Có xe ưu tiên, nhưng chỉ có 1 xe dân dụng (ô tô con). Xe cảnh sát là xe ưu tiên thứ hai nên không được tính là xe dân dụng (xem mục 4) |
-| Xe cứu hỏa + 1 xe cảnh sát + 2 ô tô con | ĐÚNG | Có xe ưu tiên, và có 2 xe dân dụng (2 ô tô con). Xe cảnh sát không tính vào 2 xe này |
+| Hai xe cứu hỏa, không có xe nào khác | SAI | Chỉ có 1 phương tiện khác (xe cứu hỏa thứ hai), chưa đủ 2 |
+| Ba xe cứu hỏa xếp hàng, không có xe nào khác | ĐÚNG | Có xe ưu tiên, và 2 xe cứu hỏa còn lại là 2 phương tiện khác |
+| Xe cứu hỏa + 1 xe cảnh sát + 1 ô tô con | ĐÚNG | Có xe ưu tiên, và có 2 phương tiện khác (xe cảnh sát và ô tô con) |
+| Xe cứu hỏa + 1 xe cảnh sát + 2 ô tô con | ĐÚNG | Đủ, dư phương tiện là không sao |
+| Xe cứu hỏa + 1 xe đạp + 1 ô tô con | ĐÚNG | Có xe ưu tiên, và xe đạp cùng ô tô con là 2 phương tiện khác |
 | Xe van trắng hoặc xe bán kem, nhìn giống xe cứu thương | SAI nếu thấy rõ không phải xe ưu tiên | Không có màu sơn, chữ, đèn ưu tiên |
 | Xe cứu thương nhỏ ở xa, không đọc được chữ | Xem mục 5 | Chưa đủ rõ để kết luận |
 | Xe bị che một nửa bởi xe khác | Xem mục 5 | Phải thấy được một nửa thân |
@@ -53,7 +56,7 @@ Quân đã chốt các điểm sau cho cả nhóm. Không được tự quyết 
 | Câu hỏi | Quyết định |
 |---|---|
 | Xe cảnh sát có tính là xe ưu tiên không? | Có |
-| Xe cảnh sát thứ hai có được tính là xe dân dụng không? | Không |
+| Xe ưu tiên khác (xe cứu hỏa, cảnh sát, cứu thương thứ hai) có được tính là một trong 2 phương tiện khác không? | **Có** (quy tắc đã chốt: "phương tiện khác" gồm cả xe ưu tiên khác) |
 | Xe đạp có tính là xe dân dụng không? | Có |
 | Xe máy có tính là xe dân dụng không? | Có |
 | Xe đậu, không chạy, có tính không? | Có |
@@ -85,6 +88,10 @@ Nếu sau khi nhìn kỹ vẫn không chắc, làm như sau:
 
 ## 8. Đầu ra
 
-- Mỗi người một file CSV hai cột: `sample_id,verified`.
-- Chỉ dùng hai giá trị `true` và `false`.
+- Mỗi người một file CSV ba cột: `sample_id,verified,location`.
+- Cột `verified`: `true` hoặc `false` (ĐÚNG/SAI theo quy tắc S, không đổi).
+- Cột `location` (chỉ để phân tích, **không** ảnh hưởng ĐÚNG/SAI): `tren_duong`, `khong_tren_duong` hoặc `khong_ro`.
+  - `tren_duong`: xe ưu tiên nằm trên mặt đường, làn, lề đường hoặc ngã tư.
+  - `khong_tren_duong`: xe nằm trong bãi đỗ, trạm, sân, nhà xe, triển lãm, hoặc nền trắng.
+  - `khong_ro`: không thấy được xe nằm ở đâu (ảnh cắt sát, mờ, xe nhỏ).
 - Mỗi ảnh có đúng một dòng.
