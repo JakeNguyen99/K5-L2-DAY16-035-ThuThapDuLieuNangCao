@@ -28,7 +28,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 K = 20
 BASELINE_SEED = 16
-MODEL, PRETRAINED = "ViT-B-32", "openai"
+MODEL, PRETRAINED = "ViT-B-32-quickgelu", "openai"  # trong so openai huan luyen voi QuickGELU
 CANDIDATES = {
     "P1": ("an ambulance, fire truck or police car on a road among other cars",
            ["a road with only ordinary cars", "a white van among other cars on a road", "a truck on a road",

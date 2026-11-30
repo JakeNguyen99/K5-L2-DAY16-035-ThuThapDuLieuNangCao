@@ -146,7 +146,7 @@ Bước chạy lại khi demo: `python3 run_experiment.py score` (đọc `eviden
 
 **CHƯA CÓ KẾT QUẢ.** Điền sau khi chạy `select`, kiểm tay và `score`. Không điền số giả.
 
-- Đối chứng: lọc theo tên lớp (91 ảnh mang nhãn xe ưu tiên trong pool), chọn K=20 ngẫu nhiên, `seed=16`. Đề xuất: CLIP ViT-B/32 zero-shot, câu mô tả chốt trên dev đã chấm theo S. Cùng pool (208 ảnh), cùng K=20, đơn vị đếm là ảnh.
+- Đối chứng: lọc theo tên lớp (91 ảnh mang nhãn xe ưu tiên trong pool), chọn K=20 ngẫu nhiên, `seed=16`. Đề xuất: CLIP ViT-B/32 QuickGELU (trọng số openai) zero-shot, câu mô tả chốt trên dev đã chấm theo S. Cùng pool (208 ảnh), cùng K=20, đơn vị đếm là ảnh.
 - Bảng: precision@20 = đúng/20 cho mỗi cách, số nhóm cảnh, chênh lệch (điểm phần trăm; nếu đối chứng bằng 0 thì chỉ báo chênh lệch tuyệt đối).
 - Bằng chứng: `evidence/selected.csv`, `evidence/results.json`, `evidence/config_frozen.json`, `review/review.html`.
 

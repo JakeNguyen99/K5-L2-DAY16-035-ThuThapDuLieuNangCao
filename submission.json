@@ -11,7 +11,7 @@
       "seed": 16
     },
     "proposed": {
-      "name": "CLIP ViT-B/32 (openai) zero-shot, xếp hạng theo xác suất của câu mô tả; câu mô tả chọn trên dev đã chấm tay theo S",
+      "name": "CLIP ViT-B/32 QuickGELU (openai) zero-shot, xếp hạng theo xác suất của câu mô tả; câu mô tả chọn trên dev đã chấm tay theo S",
       "seed": null
     },
     "split_rule": "Chốt kho trước khi tìm bằng build_pool.py (seed=16). Pool = Open Images test + LVIS val; dev = Open Images validation. Không tác giả Open Images nào xuất hiện ở cả pool và dev. Dev chấm tay theo S bởi 2 người; câu mô tả và cấu hình CLIP chốt trên dev (evidence/config_frozen.json) TRƯỚC khi chạy pool. CLIP không đọc nhãn gốc; nhãn gốc chỉ dùng cho baseline.",
