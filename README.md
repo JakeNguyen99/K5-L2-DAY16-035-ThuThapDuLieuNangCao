@@ -148,15 +148,47 @@ Bước chạy lại khi demo: `python3 run_experiment.py score` (đọc `eviden
 
 ### Đối chứng và kết quả
 
-**CHƯA CÓ KẾT QUẢ.** Điền sau khi chạy `select`, kiểm tay và `score`. Không điền số giả.
+Cùng kho (206 ảnh), cùng K=20, đơn vị đếm là ảnh. Mọi ảnh trong hai danh sách (35 ảnh khác nhau, 5 ảnh trùng) đã được hai người chấm mù theo quy tắc S; ảnh lệch ý kiến được hai người bàn lại và chốt từng ảnh.
 
-- Đối chứng: lọc theo tên lớp (89 ảnh mang nhãn xe ưu tiên trong pool 206 ảnh), chọn K=20 ngẫu nhiên, `seed=16`. Đề xuất: CLIP ViT-B/32 QuickGELU (trọng số openai) zero-shot, câu mô tả chốt trên dev đã chấm theo S. Cùng pool (206 ảnh), cùng K=20, đơn vị đếm là ảnh.
-- Bảng: precision@20 = đúng/20 cho mỗi cách, số nhóm cảnh, chênh lệch (điểm phần trăm; nếu đối chứng bằng 0 thì chỉ báo chênh lệch tuyệt đối).
-- Bằng chứng: `evidence/selected.csv`, `evidence/results.json`, `evidence/config_frozen.json`, `review/review.html`.
+| Cách | Đúng / K | precision@20 | Số nhóm cảnh |
+|---|---|---|---|
+| A, đối chứng: lọc theo tên lớp (89 ảnh có nhãn xe ưu tiên), chọn 20 ngẫu nhiên, `seed=16` | 3/20 | **15%** | 20 |
+| B, đề xuất: CLIP ViT-B/32 QuickGELU (openai), câu mô tả P3 `a photo of an ambulance` chốt trên dev | 5/20 | **25%** | 20 |
+| Chênh lệch B so với A | +2 ảnh | **+10 điểm phần trăm (gấp 1,67 lần)** | |
+
+**Độ tin cậy của việc chấm.** Dev (35 ảnh): đồng ý ĐÚNG/SAI 34/35 (97,1%), kappa 0,84. Pool (35 ảnh cần chấm): đồng ý ĐÚNG/SAI 27/35 (77,1%), kappa 0,35; vị trí xe ưu tiên đồng ý 68,6%, kappa 0,47. Kappa pool thấp nghĩa là điều kiện "đủ 2 phương tiện khác" và "xe ở trên đường" còn khó chấm nhất quán.
+
+**Nhận xét.**
+- B hơn A, nhưng chỉ 2 ảnh trên 20. Mẫu nhỏ, nên đây chỉ là kết quả sơ bộ, không đủ để khẳng định B tốt hơn A. Chưa có kiểm định thống kê.
+- Cả hai cách đều thấp. Với A, cả 17 ảnh sai đều mang nhãn xe ưu tiên: tên lớp cho biết *có* xe ưu tiên, không cho biết xe đó có ở trên đường hay có đủ 2 phương tiện khác. Với B, cả 20 ảnh được chọn đều có nhãn xe ưu tiên (CLIP tìm xe ưu tiên tốt), nhưng 15 ảnh vẫn không thỏa S.
+- Số liệu A thấp hơn ước tính ban đầu (khoảng 43% ảnh có nhãn xe ưu tiên thỏa S). Ước tính đó dựa trên nhãn gốc và không tính điều kiện "xe ở trên đường" mà người chấm áp dụng.
+- Câu mô tả P3 hơn P1, P2, P4 trên dev (AP 0,733 so với 0,486, 0,607, 0,618), nhưng dev chỉ có 4 ảnh S, nên lựa chọn này không chắc chắn.
+
+Bằng chứng: `evidence/selected.csv`, `evidence/results.json`, `evidence/location.csv`, `evidence/config_frozen.json`, `review/verifications.csv`.
 
 ### Phân tích lỗi và bước tiếp theo
 
-**CHƯA ĐIỀN.** Sau khi có `results.json`, nêu ít nhất một ca sai thật (mã ảnh, vì sao sai) và một giới hạn. Gợi ý các ca cần để ý (chưa kiểm chứng): xe bán kem hoặc xe van trắng bị nhầm là xe cứu thương; ảnh nền trắng hoặc bên trong xe cứu thương (có xe nhưng không ở trên đường); xe cứu hỏa nhỏ hoặc ở xa trong ảnh; nhãn gốc LVIS và kiểm tay khác nhau (`label_disagreements` trong `results.json`).
+**Các nhóm lỗi** (số ảnh sai theo vị trí xe ưu tiên do người chấm ghi):
+
+| Vị trí ghi nhận | A (17 ảnh sai) | B (15 ảnh sai) | Ý nghĩa |
+|---|---|---|---|
+| không trên đường | 8 | 7 | Xe ưu tiên đậu ở bãi đỗ, sân hoặc nền không phải đường: sai điều kiện 1 |
+| trên đường | 5 | 8 | Xe nằm trên đường nhưng ảnh vẫn SAI: nhiều khả năng thiếu phương tiện khác (sai điều kiện 2), suy ra từ vị trí, chưa kiểm từng ảnh |
+| không rõ | 4 | 0 | Xe ưu tiên chỉ là chi tiết nền hoặc bị cắt |
+
+**Ca sai thật (đã xem ảnh).**
+- `oi-72cf19b161689453` (B, hạng 2): ba xe cứu thương đậu cạnh nhau trong bãi đỗ trước một cửa hàng. CLIP chọn đúng vì ảnh có xe cứu thương rõ ràng, nhưng xe không ở trên đường nên SAI điều kiện 1. CLIP với câu `a photo of an ambulance` không phân biệt được "xe cứu thương" với "xe cứu thương ở trên đường".
+- `oi-258a18e463bba2ce` (cả A và B chọn): xe cứu thương chạy trong một đoàn diễu hành, chỉ thấy rõ một xe dân dụng khác, nên thiếu phương tiện thứ hai. SAI điều kiện 2.
+- `oi-daaa999b5eca6f4d` (B, hạng 10): ảnh cận cảnh xe cứu thương đậu bên lề đường, không có phương tiện khác trong khung. SAI điều kiện 2.
+- `oi-39a5b533fb5a21b8` (A, hạng 1): ảnh hai người lính cứu hỏa ở tiền cảnh, xe cứu hỏa chỉ là nền. Nhãn gốc có xe ưu tiên nên lọc theo tên lớp chọn ảnh này.
+
+**Giới hạn.**
+- K=20 và chênh lệch 2 ảnh: chưa đủ để kết luận. Kappa pool 0,35: người chấm còn lệch ở điều kiện 2 và vị trí xe.
+- Dev chỉ có 4 ảnh S, chỉ có xe cứu thương (Open Images), nên câu P3 (`a photo of an ambulance`) có thể thiên về loại xe này và không chọn lọc theo "giữa dòng xe".
+- Thang chấm vị trí ban đầu thiếu lựa chọn cho ảnh không có xe ưu tiên; quy tắc bổ sung (ghi `khong_ro`) được chốt sau khi chấm dev, nên kappa vị trí dev (0,03) không dùng được.
+- Ảnh tĩnh không cho biết xe đang chạy hay đỗ.
+
+**Bước tiếp theo.** Cách tìm cần hiểu *quan hệ* của S, không chỉ nhận ra xe ưu tiên: (1) kết hợp CLIP với detector đếm phương tiện để loại ảnh thiếu xe (cách C, chưa làm); (2) thêm một bước kiểm tra bằng mô hình ngôn ngữ-ảnh cho điều kiện "trên đường"; (3) mở rộng dev để có nhiều ảnh S hơn khi chọn câu mô tả.
 
 ### Demo và đóng góp
 
