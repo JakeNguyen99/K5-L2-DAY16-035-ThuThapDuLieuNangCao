@@ -1,0 +1,12 @@
+# Ảnh gốc có giấy phép phi thương mại: KHÔNG đưa lên repo, chỉ nộp ID/URL/checksum trong data_manifest.csv
+data/
+*_pack.zip
+lab_B_team_package.zip
+dry_run/
+.venv/
+__pycache__/
+dev_review_pack/
+lab_B_team_package/
+*.zip
+.DS_Store
+*.xlsx

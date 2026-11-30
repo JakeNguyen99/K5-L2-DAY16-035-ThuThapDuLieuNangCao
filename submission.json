@@ -4,19 +4,19 @@
   "track": "B",
   "status": "draft",
   "protocol": {
-    "pool": "",
-    "evaluation_unit": "image_or_clip",
+    "pool": "xe-uu-tien-v1: 208 ảnh (Open Images V7 test + LVIS v1 val), dev riêng 35 ảnh (Open Images V7 validation)",
+    "evaluation_unit": "image",
     "baseline": {
-      "name": "",
-      "seed": null
+      "name": "Lọc theo tên lớp (nhãn gốc có xe ưu tiên), chọn K ngẫu nhiên",
+      "seed": 16
     },
     "proposed": {
-      "name": "",
+      "name": "CLIP ViT-B/32 (openai) zero-shot, xếp hạng theo xác suất của câu mô tả; câu mô tả chọn trên dev đã chấm tay theo S",
       "seed": null
     },
-    "split_rule": "",
-    "verification_rule": "",
-    "k": null,
-    "scenario": ""
+    "split_rule": "Chốt kho trước khi tìm bằng build_pool.py (seed=16). Pool = Open Images test + LVIS val; dev = Open Images validation. Không tác giả Open Images nào xuất hiện ở cả pool và dev. Dev chấm tay theo S bởi 2 người; câu mô tả và cấu hình CLIP chốt trên dev (evidence/config_frozen.json) TRƯỚC khi chạy pool. CLIP không đọc nhãn gốc; nhãn gốc chỉ dùng cho baseline.",
+    "verification_rule": "Ảnh đúng (thỏa S, tình huống 'xe ưu tiên giữa dòng xe') khi cùng lúc: (1) thấy rõ ít nhất 1 xe cứu thương, cứu hỏa hoặc cảnh sát (màu sơn, chữ, đèn ưu tiên), nhận ra bằng mắt thường, và xe đó ở trên đường (mặt đường, làn đường, lề đường, ngã tư); đậu bên lề hay đang chạy đều được; (2) có ít nhất 2 phương tiện khác trong cùng khung hình, gồm xe dân dụng (ô tô, xe tải, xe buýt, xe van, xe máy, xe đạp) hoặc xe ưu tiên khác, mỗi xe thấy được từ một nửa thân trở lên. Sai nếu: xe ưu tiên ở bãi đỗ, trạm, sân, nhà xe hoặc triển lãm; xe ưu tiên chỉ có trong ảnh minh họa hoặc nền trắng, bên trong xe, mô hình đồ chơi; xe thường bị nhầm là xe ưu tiên (xe bán kem, van trắng); hoặc không đủ 2 phương tiện khác. Chấm tay mù (không biết ảnh thuộc cách nào), ít nhất 2 người mỗi ảnh, ảnh lệch ý kiến thì bàn lại.",
+    "k": 20,
+    "scenario": "Xe ưu tiên giữa dòng xe: ảnh có ít nhất 1 xe cứu thương, cứu hỏa hoặc cảnh sát cùng ít nhất 2 phương tiện khác trong cùng khung hình."
   }
 }

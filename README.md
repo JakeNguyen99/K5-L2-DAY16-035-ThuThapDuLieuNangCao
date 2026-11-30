@@ -82,24 +82,78 @@ Kết quả ví dụ: precision@2 của đối chứng là **1/2 (50%)** và c�
 
 ### Vấn đề và nghiên cứu
 
-[Nêu phạm vi, giả thuyết, ít nhất một tài liệu kỹ thuật đáng tin cậy đã đọc và lý do chọn phương pháp.]
+**Phạm vi.** Tình huống S, scene "Xe ưu tiên giữa dòng xe": ảnh có *ít nhất 1 xe ưu tiên (cứu thương, cứu hỏa, cảnh sát) đang ở trên đường (không tính bãi đỗ, trạm, triển lãm) và ít nhất 2 phương tiện khác (xe dân dụng hoặc xe ưu tiên khác) cùng khung hình*, trong một kho ảnh nhiều nguồn. Câu hỏi nghiên cứu: tìm theo tên lớp có đủ không, hay CLIP bắt được quan hệ giữa các đối tượng tốt hơn? Đây là tình huống hiếm: lớp này gần như không có trong các bộ lái xe tự động nổi tiếng (nuScenes chỉ có 49 box xe cứu thương trong toàn bộ dữ liệu; BDD100K không có lớp riêng), nên không thể lọc bằng tên lớp.
+
+**Giả thuyết.** Nhãn lớp đảm bảo có xe ưu tiên nhưng không đảm bảo có ít nhất 2 phương tiện khác trong khung hình (ước lượng từ nhãn gốc: 39/91 ảnh thỏa S, nên lọc theo tên lớp sẽ trả về khoảng 57% ảnh không thỏa S). CLIP zero-shot theo câu mô tả ("... among other cars") có thể cho precision@20 cao hơn. Đây là giả thuyết cần kiểm; nếu CLIP không thắng vẫn báo cáo đúng kết quả. Chỉ số: precision@K = số ảnh đúng trong K ảnh đầu ÷ K, K = 20, kiểm tay mù từng ảnh.
+
+**Tài liệu kỹ thuật.** *(Nhóm điền: đã đọc phần nào, tóm tắt 2–3 câu.)*
+- Radford và cộng sự, *Learning Transferable Visual Models From Natural Language Supervision* (CLIP), arXiv:2103.00020, 2021.
+- Kuznetsova và cộng sự, *The Open Images Dataset V4*, arXiv:1811.00982 (cách gán nhãn, giấy phép và quy tắc nhãn có/không có).
+- Gupta và cộng sự, *LVIS: A Dataset for Large Vocabulary Instance Segmentation*, arXiv:1908.03195 (gán nhãn liên hợp: một lớp vắng trong danh sách nhãn không chứng minh lớp đó vắng mặt trong ảnh).
+
+**Lý do chọn phương pháp.** CLIP chạy được trên CPU, không cần huấn luyện lại (đúng yêu cầu lab). Đối chứng là lọc theo tên lớp (nhãn gốc có xe ưu tiên) rồi chọn K ngẫu nhiên với `seed=16`, vì đây là cách tìm đơn giản nhất khi có nhãn. Phép so sánh dùng chung kho và chung K.
 
 ### Dữ liệu và quyền sử dụng
 
-[Nêu lý do chọn dữ liệu, cách chia tập, số mẫu hoặc số cảnh và những giới hạn. Ghi quyền của dữ liệu, nhãn và mô hình nếu dùng. Nếu tự thu dữ liệu, mô tả cách xin đồng ý, bảo vệ người tham gia và giới hạn quyền xem. Ghi rõ nguồn nếu dùng dữ liệu diễn cảnh hoặc mô phỏng.]
+**Lý do chọn.** Hai nguồn đều có giấy phép và URL nguồn **từng ảnh**, và có nhãn xe ưu tiên để dựng kho đủ ca đúng:
+- [Open Images V7](https://www.github.com/openimages/dataset/blob/main/READMEV2.md): lớp `Ambulance`. Ảnh Flickr CC BY 2.0, có tác giả, URL và MD5. Nhãn box do Google phát hành CC BY 4.0.
+- [LVIS v1](https://dl.fbaipublicfiles.com/LVIS/lvis_v1_val.json.zip) (nhãn trên ảnh COCO 2017): lớp `ambulance`, `fire_engine`, `police_cruiser`. Giấy phép ảnh theo trường `license` của COCO (nhiều ảnh là NC hoặc ND, dùng cho lab phi thương mại, `share_allowed=no`).
+
+Đã loại bộ Roboflow *Emergency_Vehicles_Detection* (CC BY 4.0 cho dataset) vì ảnh cắt từ video có watermark, quyền từng ảnh không rõ.
+
+**Chia tập** (`build_pool.py`, `seed=16`; số liệu sau khi bỏ 32 ảnh Open Images có link Flickr đã chết):
+
+| Vai trò | Nguồn | Ảnh | Có xe ưu tiên (theo nhãn gốc) | Âm tính |
+|---|---|---|---|---|
+| pool | Open Images test | 132 | 55 (cứu thương) | 77 (62 có xe tải/van/buýt, 15 chỉ có xe con) |
+| pool | LVIS val | 76 | 36 (cứu hỏa 25, cảnh sát 9, cứu thương 2) | 40 (32 có xe tải/buýt/van, 8 chỉ có xe con) |
+| dev | Open Images validation | 35 | 8 | 27 |
+
+Pool: **208 ảnh, 199 nhóm** (`group_id` = tác giả Open Images hoặc mã ảnh COCO), 91 ảnh mang nhãn xe ưu tiên theo nhãn gốc (43,8%). Ước lượng từ nhãn gốc: 39 ảnh thỏa S (có ≥ 2 phương tiện khác); con số chính thức chỉ biết sau khi chấm tay. Dev dùng để chọn câu mô tả CLIP; không đo kết quả trên dev. Không `group_id` nào xuất hiện ở cả pool và dev.
+
+**Quyền.** `rights_status=allowed` cho mục đích học tập phi thương mại, ghi công tác giả; `share_allowed` là `review` (CC BY) hoặc `no` (NC/ND). Ảnh gốc **không** đưa lên repo, chỉ nộp ID, URL nguồn và checksum (xem `data_manifest.csv`). Mô hình: CLIP ViT-B/32 trọng số `openai`, giấy phép MIT. *(Nhóm điền tên người kiểm quyền ở `rights_checked_by`.)*
+
+**Giới hạn.**
+- Ảnh Open Images là bản thumbnail 300K do Open Images tạo, ảnh LVIS là ảnh COCO gốc.
+- Nhãn gốc chỉ nói *có xe ưu tiên*, không nói *trên đường*: cần kiểm tay theo quy tắc ở `submission.json`.
+- LVIS gán nhãn liên hợp: ảnh âm tính LVIS chỉ có khoảng 15 ảnh được xác nhận vắng mặt xe ưu tiên; phần còn lại dựa vào kiểm tay.
+- Dev chỉ có xe cứu thương (Open Images), nên câu mô tả chọn trên dev có thể thiên về loại xe này.
+- Một số ảnh cùng tác giả Flickr hoặc cùng camera có thể giống nhau; `group_id` chỉ gom theo tác giả Open Images.
 
 ### Cài đặt và chạy lại
 
-[Ghi phiên bản thư viện, lệnh hoặc thứ tự ô notebook, cấu hình và một bước có thể chạy lại khi demo.]
+Python 3.12.1. Thư viện: xem `requirements.txt` (numpy 2.5.2, pandas 2.2.3, pillow 12.3.0, torch 2.15.0; `open_clip_torch` cần cài, *nhóm ghi phiên bản sau khi cài bằng `pip freeze`*). Chạy trên CPU.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python3 build_pool.py                                      # dựng pool + data_manifest.csv (xóa data/pool, data/dev rồi tải lại)
+python3 run_experiment.py dev-review                       # tạo dev_review_pack.zip: gửi cho 2 người chấm dev theo S
+python3 run_experiment.py merge a.csv b.csv --out data/dev_labels_S.csv [--resolved r.csv]   # gộp 2 người chấm, in tỷ lệ đồng ý và kappa
+python3 run_experiment.py tune                             # chốt câu mô tả CLIP trên dev -> evidence/config_frozen.json (KHÓA)
+python3 run_experiment.py select                           # chọn K=20 ảnh cho baseline và proposed -> evidence/selected.csv, review_pack.zip
+# 2 người chấm mù từng ảnh trong review/review.html, mỗi người tải verifications.csv riêng
+python3 run_experiment.py merge a.csv b.csv --out review/verifications.csv [--resolved r.csv]
+python3 run_experiment.py apply review/verifications.csv   # gộp kết quả chấm vào selected.csv
+python3 run_experiment.py score                            # precision@K, số nhóm cảnh, ví dụ sai -> evidence/results.json
+```
+
+Bước chạy lại khi demo: `python3 run_experiment.py score` (đọc `evidence/selected.csv` đã chấm) hoặc `select` để chọn lại. Thêm `--dry-run` để thử luồng chạy bằng điểm giả lập, ghi vào `dry_run/` (không phải kết quả). Mô hình CLIP tải về lần đầu (~600 MB).
+
+`data/hidden_labels.csv` là nhãn gốc (có xe ưu tiên): baseline được đọc (đó là cách tìm của nó), CLIP **không** đọc, người chấm không mở tệp này.
 
 ### Đối chứng và kết quả
 
-[Nêu đối chứng, điều kiện so sánh, bảng kết quả, đơn vị đếm và đường dẫn tới bằng chứng. Ghi tử số và mẫu số với các tỷ lệ.]
+**CHƯA CÓ KẾT QUẢ.** Điền sau khi chạy `select`, kiểm tay và `score`. Không điền số giả.
+
+- Đối chứng: lọc theo tên lớp (91 ảnh mang nhãn xe ưu tiên trong pool), chọn K=20 ngẫu nhiên, `seed=16`. Đề xuất: CLIP ViT-B/32 zero-shot, câu mô tả chốt trên dev đã chấm theo S. Cùng pool (208 ảnh), cùng K=20, đơn vị đếm là ảnh.
+- Bảng: precision@20 = đúng/20 cho mỗi cách, số nhóm cảnh, chênh lệch (điểm phần trăm; nếu đối chứng bằng 0 thì chỉ báo chênh lệch tuyệt đối).
+- Bằng chứng: `evidence/selected.csv`, `evidence/results.json`, `evidence/config_frozen.json`, `review/review.html`.
 
 ### Phân tích lỗi và bước tiếp theo
 
-[Mô tả ít nhất một ca sai hoặc một giới hạn của phương pháp. Nêu cách xử lý hoặc cách kiểm chứng tiếp.]
+**CHƯA ĐIỀN.** Sau khi có `results.json`, nêu ít nhất một ca sai thật (mã ảnh, vì sao sai) và một giới hạn. Gợi ý các ca cần để ý (chưa kiểm chứng): xe bán kem hoặc xe van trắng bị nhầm là xe cứu thương; ảnh nền trắng hoặc bên trong xe cứu thương (có xe nhưng không ở trên đường); xe cứu hỏa nhỏ hoặc ở xa trong ảnh; nhãn gốc LVIS và kiểm tay khác nhau (`label_disagreements` trong `results.json`).
 
 ### Demo và đóng góp
 
-[Ghi mỗi thành viên làm gì, bước đã demo và lời giải thích một ca sai. Nếu có thử thách bổ sung, dẫn tới phần minh chứng.]
+**CHƯA ĐIỀN.** Ghi mỗi thành viên làm gì, bước đã demo (`score` hoặc `select`) và lời giải thích một ca sai. Thử thách bổ sung (+15) gợi ý: so sánh các câu mô tả P1–P4 trong `run_experiment.py` hoặc chạy thêm với nhiều `seed` cho đối chứng ngẫu nhiên.

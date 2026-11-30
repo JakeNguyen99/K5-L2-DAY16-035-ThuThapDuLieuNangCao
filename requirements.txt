@@ -1,0 +1,8 @@
+# Python 3.12.1. Phien ban da dung de dung kho; open_clip_torch can ghi lai sau khi cai (pip freeze).
+numpy==2.5.2
+pandas==2.2.3
+pillow==12.3.0
+torch==2.15.0
+certifi==2024.2.2
+scikit-learn==1.5.2
+open_clip_torch   # chi can cho buoc tune/select that (tai trong so CLIP ViT-B-32 'openai', ~600 MB)
