@@ -1,0 +1,54 @@
+{
+  "note": "CHOT TRUOC KHI CHON ANH CUA C. Khong sua sau khi chay `run_c.py select`.",
+  "model": "ViT-B-32-quickgelu",
+  "pretrained": "openai",
+  "k": 20,
+  "detector": {
+    "model": "ssdlite320_mobilenet_v3_large (torchvision, COCO)",
+    "conf": 0.5,
+    "min_box_width_frac": 0.04,
+    "classes": [
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "min_total": 3,
+    "source": "mac dinh theo KE_HOACH_NHOM muc 11, khong chinh theo dev"
+  },
+  "rule": "diem = diem CLIP neu so xe >= min_total, nguoc lai xep sau tat ca anh qua loc (theo diem CLIP)",
+  "C1": {
+    "method": "C1_p3_dem_xe",
+    "positive_prompts": [
+      "a photo of an ambulance"
+    ],
+    "negative_prompts": [
+      "a photo of a truck",
+      "a photo of a van",
+      "a photo of a bus",
+      "a photo of a car",
+      "a photo of a street"
+    ],
+    "from": "cau P3 da khoa cua cach B (b79a6bb)"
+  },
+  "C2": {
+    "method": "C2_cau_moi_dem_xe",
+    "positive_prompts": [
+      "a photo of an ambulance driving on a busy street among other cars",
+      "a photo of a fire truck on a road in traffic with other cars",
+      "a photo of a police car on a city street surrounded by other vehicles"
+    ],
+    "negative_prompts": [
+      "a close-up photo of a single ambulance",
+      "an emergency vehicle parked at a station or parking lot",
+      "emergency vehicles on display at a show or museum",
+      "a toy or model of an emergency vehicle",
+      "city traffic with only ordinary cars",
+      "a white van or delivery truck in traffic"
+    ],
+    "score": "tong xac suat cua cac cau duong (softmax tren cau duong + doi chung)",
+    "caveat": "Cau C2 viet SAU khi xem loi cua B tren pool (thieu xe khac, khong tren duong, chi co xe cuu thuong). Ket qua C2 la KHAM PHA, co the lac quan; can kiem lai tren dev moi."
+  },
+  "dry_run": false
+}
