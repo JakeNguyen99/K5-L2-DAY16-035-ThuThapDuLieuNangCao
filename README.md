@@ -205,7 +205,25 @@ Bằng chứng: `evidence/selected.csv`, `evidence/results.json`, `evidence/loca
 - Thang chấm vị trí ban đầu thiếu lựa chọn cho ảnh không có xe ưu tiên; quy tắc bổ sung (ghi `khong_ro`) được chốt sau khi chấm dev, nên kappa vị trí dev (0,03) không dùng được.
 - Ảnh tĩnh không cho biết xe đang chạy hay đỗ.
 
-**Bước tiếp theo.** Cách tìm cần hiểu *quan hệ* của S, không chỉ nhận ra xe ưu tiên: (1) kết hợp CLIP với detector đếm phương tiện để loại ảnh thiếu xe (cách C, chưa làm); (2) thêm một bước kiểm tra bằng mô hình ngôn ngữ-ảnh cho điều kiện "trên đường"; (3) mở rộng dev để có nhiều ảnh S hơn khi chọn câu mô tả.
+**Cách C (thử thêm, tùy chọn): CLIP + đếm xe.** Mã `run_c.py` (commit `25ba360`); cấu hình khóa ở `0e00c4a` *trước* khi chọn ảnh; danh sách chọn `247424f`; kết quả `4edba8f`. Detector SSDlite (huấn luyện trên COCO) đếm ô tô, xe buýt, xe tải, xe máy, xe đạp; giữ hộp có độ tin cậy ≥ 0,5 và rộng ≥ 4% ảnh; ảnh cần ≥ 3 phương tiện (tham số mặc định theo kế hoạch, không chỉnh theo dev hay pool). Hai biến thể:
+- **C1** = câu P3 đã khóa của B + đếm xe: đo riêng đóng góp của bước đếm xe.
+- **C2** = câu mô tả mới (một câu cho mỗi loại xe ưu tiên, có bối cảnh "giữa dòng xe"; thêm câu đối chứng như "a close-up photo of a single ambulance") + đếm xe. Câu này được viết **sau** khi xem lỗi của B trên pool, nên C2 là kết quả khám phá, có thể lạc quan.
+
+| Cách | Đúng / 20 | precision@20 | Ảnh có xe ưu tiên (nhãn gốc) | Ảnh LVIS (cứu hỏa, cảnh sát) |
+|---|---|---|---|---|
+| A | 3 | 15% | 20 | 7 |
+| B | 5 | 25% | 20 | 0 |
+| C1 | 7 | 35% | 7 | 8 |
+| C2 | 7 | 35% | 7 | 9 |
+
+20 ảnh mới của C (chưa có trong A, B) được An và Loan chấm mù theo cùng quy tắc S; ảnh đã chấm ở A, B dùng lại kết quả cũ (`review/verifications_C.csv`, `evidence/results_C.json`). Cách đọc:
+- C cao nhất nhưng chưa đủ để kết luận: Fisher p ≈ 0,27 so với A, p ≈ 0,73 so với B (K=20).
+- C bổ sung đúng thứ B thiếu: 6/7 ảnh C chọn có xe ưu tiên là đúng S, và C tìm được xe cứu hỏa, xe cảnh sát (B thì không). C tìm thêm 7 ảnh đúng S mà A và B không có.
+- Điểm yếu ngược với B: 13/20 ảnh C chọn **không có xe ưu tiên**. Detector đếm thiếu (pool chỉ 19/206 ảnh có ≥ 3 xe theo detector; trên dev 0/4 ảnh đúng S qua lọc), nên khi lọc cứng, C gần như lấy hết 19 ảnh đông xe nhất và điểm CLIP chỉ còn sắp thứ tự.
+- C1 và C2 trùng 19/20 ảnh, nên **chưa đánh giá được** câu mô tả mới.
+- `lvis-000000200335` đúng S nhưng nhãn gốc không ghi xe ưu tiên: bằng chứng nhãn LVIS không đầy đủ.
+
+**Bước tiếp theo.** Cách tìm cần hiểu *quan hệ* của S, không chỉ nhận ra xe ưu tiên: (1) kết hợp CLIP với detector đếm phương tiện để loại ảnh thiếu xe (đã thử ở cách C; nên kết hợp hai điểm số, ví dụ CLIP × có đủ xe, thay vì lọc cứng, và dùng detector mạnh hơn); (2) thêm một bước kiểm tra bằng mô hình ngôn ngữ-ảnh cho điều kiện "trên đường"; (3) mở rộng dev để có nhiều ảnh S hơn khi chọn câu mô tả.
 
 ### Demo và đóng góp
 
