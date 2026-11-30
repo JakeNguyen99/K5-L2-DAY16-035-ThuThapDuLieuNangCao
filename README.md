@@ -99,25 +99,29 @@ Kết quả ví dụ: precision@2 của đối chứng là **1/2 (50%)** và c�
 - [Open Images V7](https://www.github.com/openimages/dataset/blob/main/READMEV2.md): lớp `Ambulance`. Ảnh Flickr CC BY 2.0, có tác giả, URL và MD5. Nhãn box do Google phát hành CC BY 4.0.
 - [LVIS v1](https://dl.fbaipublicfiles.com/LVIS/lvis_v1_val.json.zip) (nhãn trên ảnh COCO 2017): lớp `ambulance`, `fire_engine`, `police_cruiser`. Giấy phép ảnh theo trường `license` của COCO (nhiều ảnh là NC hoặc ND, dùng cho lab phi thương mại, `share_allowed=no`).
 
-Đã loại bộ Roboflow *Emergency_Vehicles_Detection* (CC BY 4.0 cho dataset) vì ảnh cắt từ video có watermark, quyền từng ảnh không rõ.
+Đã loại bộ Roboflow `smarttrafficsignal/emergency_vehicles_detection` (v1, công bố 3.432 ảnh, lớp `ambulance`, `emergency`, `emergency-vehicles`) vì chưa xác minh được quyền dùng ảnh và nhãn: ngày 2026-11-30 trang dự án bị chặn bằng bước kiểm tra bot nên không đọc được giấy phép và điều khoản, và ảnh tải về chưa có bằng chứng quyền từng ảnh. Số 3.432 là số công bố, chưa phải số ảnh gốc dùng được.
+
+**Số ảnh trước và sau lọc.** Open Images: 199 ảnh ứng viên, bỏ 32 ảnh có link Flickr đã chết, còn 167 (132 pool, 35 dev). LVIS/COCO: 76 ảnh pool. Tổng 243 dòng trong `data_manifest.csv` (206 pool, 35 dev, 2 `excluded`). Hai ảnh `excluded` là `oi-7625fb2fcd51907c` (trang Flickr nay ghi All rights reserved) và `oi-cff6f9cc8858db9d` (link Flickr chết), do Quân chốt ngày 2026-11-30. Kiểm trùng hoàn toàn bằng SHA-256: 243/243 checksum khác nhau (0 ảnh trùng). Kiểm gần trùng bằng pHash: *chưa chạy, sẽ ghi kết quả ở đây sau bước 14*.
 
 **Chia tập** (`build_pool.py`, `seed=16`; số liệu sau khi bỏ 32 ảnh Open Images có link Flickr đã chết):
 
 | Vai trò | Nguồn | Ảnh | Có xe ưu tiên (theo nhãn gốc) | Âm tính |
 |---|---|---|---|---|
-| pool | Open Images test | 132 | 55 (cứu thương) | 77 (62 có xe tải/van/buýt, 15 chỉ có xe con) |
+| pool | Open Images test | 130 (sau khi loại 2 ảnh) | *cập nhật từ `data/hidden_labels.csv`* | *cập nhật từ `data/hidden_labels.csv`* |
 | pool | LVIS val | 76 | 36 (cứu hỏa 25, cảnh sát 9, cứu thương 2) | 40 (32 có xe tải/buýt/van, 8 chỉ có xe con) |
 | dev | Open Images validation | 35 | 8 | 27 |
 
-Pool: **208 ảnh, 199 nhóm** (`group_id` = tác giả Open Images hoặc mã ảnh COCO), 91 ảnh mang nhãn xe ưu tiên theo nhãn gốc (43,8%). Ước lượng từ nhãn gốc: 39 ảnh thỏa S (có ≥ 2 phương tiện khác); con số chính thức chỉ biết sau khi chấm tay. Dev dùng để chọn câu mô tả CLIP; không đo kết quả trên dev. Không `group_id` nào xuất hiện ở cả pool và dev.
+Pool: **206 ảnh, 197 nhóm** (`group_id` = tác giả Open Images hoặc mã ảnh COCO), số ảnh mang nhãn xe ưu tiên theo nhãn gốc: *chưa cập nhật sau khi loại 2 ảnh* (91/208 trước khi loại; số mới đếm từ `data/hidden_labels.csv`). Mục tiêu kho khoảng 150-200 ảnh, thực tế 206; nhóm giữ nguyên, không cắt bớt. Ước lượng từ nhãn gốc: 39 ảnh thỏa S (có ≥ 2 phương tiện khác); con số chính thức chỉ biết sau khi chấm tay. Dev dùng để chọn câu mô tả CLIP; không đo kết quả trên dev. Không `group_id` nào xuất hiện ở cả pool và dev.
 
-**Quyền.** `rights_status=allowed` cho mục đích học tập phi thương mại, ghi công tác giả; `share_allowed` là `review` (CC BY) hoặc `no` (NC/ND). Ảnh gốc **không** đưa lên repo, chỉ nộp ID, URL nguồn và checksum (xem `data_manifest.csv`). Mô hình: CLIP ViT-B/32 trọng số `openai`, giấy phép MIT. *(Nhóm điền tên người kiểm quyền ở `rights_checked_by`.)*
+**Quyền.** `rights_status=allowed` cho mục đích học tập phi thương mại, ghi công tác giả; `share_allowed` là `review` (CC BY) hoặc `no` (NC/ND). Ảnh gốc **không** đưa lên repo, chỉ nộp ID, URL nguồn và checksum (xem `data_manifest.csv`). Mô hình: CLIP ViT-B/32 trọng số `openai`, giấy phép MIT (theo trang github.com/openai/CLIP). Người kiểm quyền: Lê Ngọc Bích Loan (2026-11-30, cột `rights_checked_by`). Đã mở toàn bộ 167 trang Open Images: 162 trang khớp CC BY 2.0, 4 ảnh tác giả đã đổi giấy phép sau khi phát hành, 1 link chết. Ở LVIS có 11/76 link Flickr đã chết, nhưng ảnh vẫn tải được từ máy chủ COCO. Chi tiết ở `evidence/rights_notes.md`.
 
 **Giới hạn.**
 - Ảnh Open Images là bản thumbnail 300K do Open Images tạo, ảnh LVIS là ảnh COCO gốc.
 - Nhãn gốc chỉ nói *có xe ưu tiên*, không nói *trên đường*: cần kiểm tay theo quy tắc ở `submission.json`.
 - LVIS gán nhãn liên hợp: ảnh âm tính LVIS chỉ có khoảng 15 ảnh được xác nhận vắng mặt xe ưu tiên; phần còn lại dựa vào kiểm tay.
 - Dev chỉ có xe cứu thương (Open Images), nên câu mô tả chọn trên dev có thể thiên về loại xe này.
+- Ba ảnh đã được Quân chốt ngày 2026-11-30 và manifest đã sửa tay: loại `oi-7625fb2fcd51907c` và `oi-cff6f9cc8858db9d`; giữ `lvis-000000020629` với `share_allowed=no` (xem `evidence/rights_notes.md`).
+- Giấy phép ghi trong manifest là giấy phép lúc bộ dữ liệu phát hành. Trang Flickr hiện tại có thể ghi khác, hoặc đã chết (xem `evidence/rights_notes.md`).
 - Một số ảnh cùng tác giả Flickr hoặc cùng camera có thể giống nhau; `group_id` chỉ gom theo tác giả Open Images.
 
 ### Cài đặt và chạy lại
@@ -146,7 +150,7 @@ Bước chạy lại khi demo: `python3 run_experiment.py score` (đọc `eviden
 
 **CHƯA CÓ KẾT QUẢ.** Điền sau khi chạy `select`, kiểm tay và `score`. Không điền số giả.
 
-- Đối chứng: lọc theo tên lớp (91 ảnh mang nhãn xe ưu tiên trong pool), chọn K=20 ngẫu nhiên, `seed=16`. Đề xuất: CLIP ViT-B/32 QuickGELU (trọng số openai) zero-shot, câu mô tả chốt trên dev đã chấm theo S. Cùng pool (208 ảnh), cùng K=20, đơn vị đếm là ảnh.
+- Đối chứng: lọc theo tên lớp (các ảnh mang nhãn xe ưu tiên trong pool, số đếm ở mục Chia tập), chọn K=20 ngẫu nhiên, `seed=16`. Đề xuất: CLIP ViT-B/32 QuickGELU (trọng số openai) zero-shot, câu mô tả chốt trên dev đã chấm theo S. Cùng pool (206 ảnh), cùng K=20, đơn vị đếm là ảnh.
 - Bảng: precision@20 = đúng/20 cho mỗi cách, số nhóm cảnh, chênh lệch (điểm phần trăm; nếu đối chứng bằng 0 thì chỉ báo chênh lệch tuyệt đối).
 - Bằng chứng: `evidence/selected.csv`, `evidence/results.json`, `evidence/config_frozen.json`, `review/review.html`.
 

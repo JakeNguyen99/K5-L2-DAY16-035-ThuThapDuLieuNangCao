@@ -4,7 +4,7 @@
   "track": "B",
   "status": "draft",
   "protocol": {
-    "pool": "xe-uu-tien-v1: 208 ảnh (Open Images V7 test + LVIS v1 val), dev riêng 35 ảnh (Open Images V7 validation)",
+    "pool": "xe-uu-tien-v1: 206 ảnh (Open Images V7 test + LVIS v1 val), dev riêng 35 ảnh (Open Images V7 validation)",
     "evaluation_unit": "image",
     "baseline": {
       "name": "Lọc theo tên lớp (nhãn gốc có xe ưu tiên), chọn K ngẫu nhiên",
